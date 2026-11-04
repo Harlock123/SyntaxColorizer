@@ -7,14 +7,14 @@ safely.
 ## What this is
 
 `SyntaxColorizer`, a syntax-highlighting text box control for Avalonia 11, published as a NuGet package
-(`PackageId` `SyntaxColorizer`, version 1.1.0 in the csproj), plus a demo app. Both target .NET 8 (`net8.0`). The
+(`PackageId` `SyntaxColorizer`, version 1.1.0 in the csproj), plus a demo app. Both target .NET 10 (`net10.0`). The
 control is built on `Avalonia.AvaloniaEdit`: it wraps a `TextEditor` and colours it with its own regex
 tokenizers. It runs on Windows, macOS and Linux.
 
 ## Commands
 
 ```bash
-dotnet build SyntaxColorizer.sln                  # no global.json: any SDK that builds net8.0
+dotnet build SyntaxColorizer.sln                  # no global.json: any SDK that builds net10.0
 dotnet run --project src/SyntaxColorizer.Demo     # the demo: switch languages and themes, run the linter
 dotnet pack src/SyntaxColorizer -c Release -o dist   # the NuGet package and its .snupkg symbols
 ```
@@ -67,6 +67,6 @@ use the root `SyntaxColorizer.sln`, which has both projects.
 ## CI and releases
 
 `.github/workflows/release.yml` is the only workflow. It runs for a `v*` tag, or by hand with a version number;
-ordinary pushes are not built. It installs .NET 8 and publishes the demo as self-contained single files for
+ordinary pushes are not built. It installs .NET 10 and publishes the demo as self-contained single files for
 win-x64/x86/arm64, osx-x64/arm64 and linux-x64/arm64. It then packs the NuGet package, writes `SHA256SUMS`, and
 attaches everything to the GitHub release `v<version>`. It does not push the package to nuget.org.
