@@ -7,7 +7,7 @@ safely.
 ## What this is
 
 `SyntaxColorizer`, a syntax-highlighting text box control for Avalonia 11, published as a NuGet package
-(`PackageId` `SyntaxColorizer`, version 1.1.0 in the csproj), plus a demo app. Both target .NET 10 (`net10.0`). The
+(`PackageId` `SyntaxColorizer`, version 1.2.0 in the csproj), plus a demo app. Both target .NET 10 (`net10.0`). The
 control is built on `Avalonia.AvaloniaEdit`: it wraps a `TextEditor` and colours it with its own regex
 tokenizers. It runs on Windows, macOS and Linux.
 
