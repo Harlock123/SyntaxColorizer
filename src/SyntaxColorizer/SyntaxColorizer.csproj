@@ -9,7 +9,7 @@
 
     <!-- NuGet Package Properties -->
     <PackageId>SyntaxColorizer</PackageId>
-    <Version>1.2.0</Version>
+    <Version>1.2.1</Version>
     <Authors>Lonnie Watson</Authors>
     <Company>Personal</Company>
     <Product>SyntaxColorizer</Product>
@@ -21,7 +21,7 @@
     <RepositoryUrl>https://github.com/Harlock123/SyntaxColorizer.git</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <Copyright>Copyright (c) 2024 Your Name</Copyright>
-    <PackageReleaseNotes>v1.2.0: Targets .NET 10 (.NET 8 left support in November 2026).</PackageReleaseNotes>
+    <PackageReleaseNotes>v1.2.1: Large documents highlight quickly. Tokenizing was quadratic in the text length (a 3 MB SQL script took minutes on the UI thread), and each line drawn walked every token in the document.</PackageReleaseNotes>
 
     <!-- Documentation and symbols -->
     <GenerateDocumentationFile>true</GenerateDocumentationFile>

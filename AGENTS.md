@@ -7,7 +7,7 @@ safely.
 ## What this is
 
 `SyntaxColorizer`, a syntax-highlighting text box control for Avalonia 11, published as a NuGet package
-(`PackageId` `SyntaxColorizer`, version 1.2.0 in the csproj), plus a demo app. Both target .NET 10 (`net10.0`). The
+(`PackageId` `SyntaxColorizer`, version 1.2.1 in the csproj), plus a demo app. Both target .NET 10 (`net10.0`). The
 control is built on `Avalonia.AvaloniaEdit`: it wraps a `TextEditor` and colours it with its own regex
 tokenizers. It runs on Windows, macOS and Linux.
 
@@ -51,6 +51,11 @@ use the root `SyntaxColorizer.sln`, which has both projects.
 - **Keep the AvaloniaEdit styles in the control's own styles.** `SyntaxHighlightingTextBox.axaml` includes
   AvaloniaEdit's Fluent styles itself, so users only add one `StyleInclude`. Version 1.0.2 fixed broken keyboard
   input in the NuGet package this way; don't remove it.
+- **Token regexes stay anchored.** `TokenPattern` wraps every pattern as `\G(?:...)`, so
+  `Regex.Match(text, position)` tries only at `position`. Without it each pattern searches the rest of the text
+  at every token, which is quadratic: a 20,000-row SQL script took minutes on the UI thread. Tokens must also
+  come out in document order, because `SyntaxHighlightingTransformer` finds each line's first token by binary
+  search.
 - **The public API is documented.** `GenerateDocumentationFile` is on, so public members need XML doc comments,
   or the build warns.
 - **The counts appear in several places.** The language and theme counts are in the csproj `Description` and the

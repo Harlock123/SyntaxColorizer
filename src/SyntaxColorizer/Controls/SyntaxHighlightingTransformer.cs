@@ -13,7 +13,7 @@ public class SyntaxHighlightingTransformer : DocumentColorizingTransformer
 {
     private SyntaxLanguage _language = SyntaxLanguage.None;
     private SyntaxTheme _theme = BuiltInThemes.Default;
-    private string? _cachedText;
+    private ITextSourceVersion? _cachedVersion;
     private List<Token>? _cachedTokens;
 
     /// <summary>
@@ -53,7 +53,7 @@ public class SyntaxHighlightingTransformer : DocumentColorizingTransformer
     /// </summary>
     public void InvalidateCache()
     {
-        _cachedText = null;
+        _cachedVersion = null;
         _cachedTokens = null;
     }
 
@@ -67,17 +67,17 @@ public class SyntaxHighlightingTransformer : DocumentColorizingTransformer
         if (tokenizer == null)
             return;
 
-        // Get the full document text for tokenization
+        // Tokenize the whole document once per version of it. The version is checked rather than the
+        // text, so drawing a line doesn't build or compare the whole document.
         var document = CurrentContext.Document;
-        var fullText = document.Text;
+        var version = document.Version;
 
-        // Check if we need to re-tokenize
-        if (_cachedText != fullText || _cachedTokens == null)
+        if (_cachedTokens == null || version == null || !ReferenceEquals(version, _cachedVersion))
         {
             try
             {
-                _cachedTokens = tokenizer.Tokenize(fullText).ToList();
-                _cachedText = fullText;
+                _cachedTokens = tokenizer.Tokenize(document.Text).ToList();
+                _cachedVersion = version;
             }
             catch
             {
@@ -86,15 +86,17 @@ public class SyntaxHighlightingTransformer : DocumentColorizingTransformer
             }
         }
 
+        var tokens = _cachedTokens;
         var lineStartOffset = line.Offset;
         var lineEndOffset = line.EndOffset;
 
-        // Find tokens that overlap with this line
-        foreach (var token in _cachedTokens)
+        // Tokens come in document order, so find the first one that reaches this line instead of
+        // walking every token in the document for every line drawn.
+        for (var i = FirstTokenEndingAfter(tokens, lineStartOffset); i < tokens.Count; i++)
         {
-            // Skip tokens that don't overlap with this line
-            if (token.EndIndex <= lineStartOffset || token.StartIndex >= lineEndOffset)
-                continue;
+            var token = tokens[i];
+            if (token.StartIndex >= lineEndOffset)
+                break;
 
             // Calculate the portion of the token that's on this line
             var startInLine = Math.Max(token.StartIndex, lineStartOffset);
@@ -145,5 +147,20 @@ public class SyntaxHighlightingTransformer : DocumentColorizingTransformer
                 // Ignore any errors during colorization
             }
         }
+    }
+
+    /// <summary>The index of the first token that ends after <paramref name="offset"/>, or the count if none do.</summary>
+    private static int FirstTokenEndingAfter(List<Token> tokens, int offset)
+    {
+        int low = 0, high = tokens.Count;
+        while (low < high)
+        {
+            var mid = (low + high) >>> 1;
+            if (tokens[mid].EndIndex <= offset)
+                low = mid + 1;
+            else
+                high = mid;
+        }
+        return low;
     }
 }

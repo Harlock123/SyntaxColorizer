@@ -18,7 +18,9 @@ public abstract class LanguageTokenizerBase : ILanguageTokenizer
 
         public TokenPattern(string pattern, TokenType type, int priority = 0, RegexOptions options = RegexOptions.None)
         {
-            Regex = new Regex(pattern, options | RegexOptions.Compiled);
+            // \G pins the match to the start position: unanchored, Match(text, position) searches the
+            // whole rest of the text for each pattern at each token, which is quadratic in its length.
+            Regex = new Regex(@"\G(?:" + pattern + ")", options | RegexOptions.Compiled);
             Type = type;
             Priority = priority;
         }
